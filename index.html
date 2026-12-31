@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인증유지 보드 — ISO 사후심사·갱신 마감, 담당자가 바뀌어도 놓치지 않게 (출시 준비 중)</title>
+<meta name="description" content="ISO 9001·14001·45001·27001·22000 등 인증을 유지하는 기업을 위한 사후심사·갱신 마감 캘린더와 증빙 체크리스트 도구. 출시 준비 중 · 사전신청 접수 중(결제 없음).">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M18 32.5l9.5 9.5L46 24' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap">
+<!--
+  인증유지 보드 (가칭) — 사전신청 랜딩페이지 (검수용 단일 HTML, 2026-12-29)
+  · 외부 백엔드 없이 동작. 아래 스크립트의 FORM_ENDPOINT 를 채우면 실제 수집이 켜집니다.
+    - Formspree 등 JSON POST 엔드포인트: 예) const FORM_ENDPOINT = "https://formspree.io/f/xxxxxxxx";
+    - Google Forms: FORM_ENDPOINT 에 응답 URL(…/formResponse)을 넣고 GOOGLE_FORM_ENTRY_MAP 을 채웁니다.
+  · FORM_ENDPOINT 가 비어 있으면 검수용 데모 모드: 제출 내용은 브라우저 localStorage 에만 저장됩니다(외부 전송 없음).
+-->
+<style>
+  :root{
+    --navy-950:#081729;
+    --navy-900:#0c1f3a;
+    --navy-800:#14304f;
+    --slate-900:#0f172a;
+    --slate-800:#1e293b;
+    --slate-700:#334155;
+    --slate-600:#475569;
+    --slate-500:#64748b;
+    --slate-400:#94a3b8;
+    --slate-300:#cbd5e1;
+    --slate-200:#e2e8f0;
+    --slate-100:#f1f5f9;
+    --slate-50:#f8fafc;
+    --blue-800:#1e40af;
+    --blue-700:#1d4ed8;
+    --blue-600:#2563eb;
+    --blue-500:#3b82f6;
+    --blue-200:#bfdbfe;
+    --blue-100:#dbeafe;
+    --blue-50:#eff6ff;
+    --green-700:#15803d;
+    --green-600:#16a34a;
+    --green-500:#22c55e;
+    --green-50:#f0fdf4;
+    --amber-700:#b45309;
+    --amber-600:#d97706;
+    --amber-50:#fffbeb;
+    --red-700:#b91c1c;
+    --red-600:#dc2626;
+    --red-50:#fef2f2;
+    --maxw:1120px;
+    --radius:16px;
+    --shadow-sm:0 1px 2px rgba(15,23,42,.06),0 1px 3px rgba(15,23,42,.05);
+    --shadow-md:0 10px 30px -12px rgba(15,23,42,.18),0 4px 10px -4px rgba(15,23,42,.08);
+    --shadow-lg:0 28px 60px -24px rgba(12,31,58,.32),0 12px 24px -12px rgba(12,31,58,.16);
+    --font:"Pretendard Variable",Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto} *{transition:none!important;animation:none!important}}
+  body{margin:0;font-family:var(--font);color:var(--slate-800);background:#fff;line-height:1.6;font-size:16px;word-break:keep-all;overflow-wrap:break-word}
+  h1,h2,h3,h4,p,ul,ol,dl,dd,figure{margin:0}
+  ul,ol{padding:0;list-style:none}
+  a{color:inherit;text-decoration:none}
+  button,input{font:inherit}
+  img,svg{display:block}
+  .container{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 24px}
+  section[id]{scroll-margin-top:84px}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .num{font-variant-numeric:tabular-nums}
+
+  /* ── 상단 공지 바 ─────────────────────────────── */
+  .topbar{background:var(--navy-900);color:#cbd8ea;font-size:12.5px;letter-spacing:-.01em}
+  .topbar .container{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:38px;padding-top:6px;padding-bottom:6px}
+  .topbar strong{color:#fff;font-weight:700}
+  .topbar .dot-live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green-500);margin-right:7px;box-shadow:0 0 0 3px rgba(34,197,94,.22)}
+  .topbar .tb-right{color:#8fa6c3}
+  @media (max-width:720px){.topbar .tb-right{display:none}.topbar{font-size:12px}}
+
+  /* ── 헤더 ─────────────────────────────────────── */
+  .site-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:saturate(180%) blur(12px);-webkit-backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--slate-200)}
+  .site-header .container{display:flex;align-items:center;gap:24px;height:66px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(140deg,var(--blue-500),var(--blue-700));display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px -4px rgba(37,99,235,.6);flex:none}
+  .brand-mark svg{width:20px;height:20px}
+  .brand-name{font-size:18px;font-weight:800;color:var(--slate-900);letter-spacing:-.03em;white-space:nowrap}
+  .brand-tag{font-size:11px;font-weight:600;color:var(--slate-500);border:1px solid var(--slate-200);border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .site-nav{display:flex;align-items:center;gap:4px;margin-left:auto}
+  .site-nav a{font-size:14.5px;font-weight:600;color:var(--slate-600);padding:8px 12px;border-radius:8px}
+  .site-nav a:hover{color:var(--slate-900);background:var(--slate-100)}
+  .header-cta{display:inline-flex;align-items:center;gap:6px;background:var(--blue-600);color:#fff;font-size:14px;font-weight:700;padding:10px 16px;border-radius:10px;white-space:nowrap;box-shadow:0 6px 14px -6px rgba(37,99,235,.55)}
+  .header-cta:hover{background:var(--blue-700)}
+  @media (max-width:900px){.site-nav{display:none}.header-cta{margin-left:auto}}
+  @media (max-width:420px){.brand-tag{display:none}.header-cta{padding:9px 12px;font-size:13.5px}}
+
+  /* ── 공통 섹션/타이포 ──────────────────────────── */
+  .section{padding:88px 0}
+  .section-head{max-width:760px;margin:0 auto 44px;text-align:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--blue-700);background:var(--blue-50);border:1px solid var(--blue-100);border-radius:999px;padding:5px 12px;letter-spacing:-.01em}
+  .eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--blue-600)}
+  .section-head h2{margin-top:16px;font-size:clamp(26px,3.2vw,38px);line-height:1.28;letter-spacing:-.035em;color:var(--slate-900);font-weight:800}
+  .section-head .sub{margin-top:14px;font-size:16.5px;color:var(--slate-600);line-height:1.7}
+
+  /* ── 히어로 ───────────────────────────────────── */
+  .hero{position:relative;background:
+      radial-gradient(900px 460px at 88% -8%,rgba(59,130,246,.16),transparent 60%),
+      radial-gradient(700px 420px at -5% 108%,rgba(37,99,235,.09),transparent 60%),
+      #f7faff;
+    border-bottom:1px solid var(--slate-200);overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(100,116,139,.16) 1px,transparent 1px);background-size:26px 26px;-webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 72%);mask-image:linear-gradient(180deg,#000 0%,transparent 72%);pointer-events:none}
+  .hero .container{position:relative;display:grid;grid-template-columns:1.04fr .96fr;gap:56px;align-items:center;padding-top:68px;padding-bottom:76px}
+  .hero-badge{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--slate-700);background:#fff;border:1px solid var(--slate-200);border-radius:999px;padding:7px 14px;box-shadow:var(--shadow-sm)}
+  .hero-badge .pulse{width:8px;height:8px;border-radius:50%;background:var(--green-500);box-shadow:0 0 0 4px rgba(34,197,94,.18)}
+  .hero h1{margin-top:22px;font-size:clamp(30px,3.15vw,44px);line-height:1.22;letter-spacing:-.04em;font-weight:800;color:var(--slate-900)}
+  .hero h1 .hl{color:var(--blue-600);position:relative;white-space:nowrap;display:inline-block}
+  .hero h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:10px;background:rgba(59,130,246,.16);border-radius:4px;z-index:-1}
+  .hero .lead{margin-top:20px;font-size:17px;line-height:1.75;color:var(--slate-600);max-width:560px}
+  .hero .lead strong{color:var(--slate-900);font-weight:700}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;font-weight:700;font-size:15.5px;padding:15px 22px;cursor:pointer;transition:background .15s,box-shadow .15s,transform .15s;letter-spacing:-.02em}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--blue-600);color:#fff;box-shadow:0 12px 24px -10px rgba(37,99,235,.65)}
+  .btn-primary:hover{background:var(--blue-700)}
+  .btn-ghost{background:#fff;color:var(--slate-800);border:1px solid var(--slate-300);box-shadow:var(--shadow-sm)}
+  .btn-ghost:hover{border-color:var(--slate-400);background:var(--slate-50)}
+  .hero-note{margin-top:14px;font-size:13px;color:var(--slate-500);display:flex;align-items:flex-start;gap:6px}
+  .hero-note svg{width:15px;height:15px;flex:none;margin-top:2px;color:var(--slate-400)}
+  .hero-disclaimer{margin-top:22px;display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.65;color:var(--slate-600);background:#fff;border:1px solid var(--slate-200);border-left:3px solid var(--blue-500);border-radius:10px;padding:12px 14px;max-width:560px}
+  .hero-disclaimer svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--blue-600)}
+
+  /* 히어로 목업 */
+  .hero-visual{position:relative}
+  .app-window{background:#fff;border:1px solid var(--slate-200);border-radius:18px;box-shadow:var(--shadow-lg);overflow:hidden}
+  .app-chrome{display:flex;align-items:center;gap:6px;padding:11px 14px;background:var(--slate-50);border-bottom:1px solid var(--slate-200)}
+  .app-chrome i{width:9px;height:9px;border-radius:50%;background:var(--slate-300);display:block}
+  .app-chrome .app-title{margin-left:8px;font-size:11.5px;font-weight:600;color:var(--slate-500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .app-chrome .app-pill{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--blue-700);background:var(--blue-50);border:1px solid var(--blue-100);border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .app-body{padding:20px}
+  .app-hello{font-size:12px;color:var(--slate-500);font-weight:600}
+  .app-headline{margin-top:4px;font-size:17px;font-weight:800;color:var(--slate-900);letter-spacing:-.03em}
+  .app-overview{display:grid;grid-template-columns:132px 1fr;gap:18px;align-items:center;margin-top:16px}
+  .ring{--p:64%;width:132px;height:132px;border-radius:50%;background:conic-gradient(var(--blue-600) var(--p),var(--slate-200) 0);display:flex;align-items:center;justify-content:center;position:relative;flex:none}
+  .ring::before{content:"";position:absolute;inset:9px;border-radius:50%;background:#fff}
+  .ring-inner{position:relative;text-align:center;line-height:1.1}
+  .ring-inner b{display:block;font-size:30px;font-weight:800;color:var(--slate-900);letter-spacing:-.04em}
+  .ring-inner span{display:block;margin-top:4px;font-size:10.5px;font-weight:600;color:var(--slate-500)}
+  .deadline-list{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .deadline{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--slate-200);border-radius:10px;background:#fff;min-width:0}
+  .deadline .dl-main{min-width:0;flex:1}
+  .deadline .dl-name{font-size:12.5px;font-weight:700;color:var(--slate-800);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .deadline .dl-date{font-size:11px;color:var(--slate-500)}
+  .dchip{flex:none;font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;letter-spacing:.01em}
+  .dchip.blue{background:var(--blue-50);color:var(--blue-700);border:1px solid var(--blue-100)}
+  .dchip.amber{background:var(--amber-50);color:var(--amber-700);border:1px solid #fde68a}
+  .dchip.slate{background:var(--slate-100);color:var(--slate-600);border:1px solid var(--slate-200)}
+  .app-steps{margin-top:14px;display:flex;align-items:center;gap:6px;background:var(--slate-50);border:1px solid var(--slate-200);border-radius:10px;padding:10px 12px;font-size:11.5px;color:var(--slate-600);flex-wrap:wrap}
+  .app-steps b{color:var(--slate-800);font-weight:700;margin-right:2px}
+  .step{display:inline-flex;align-items:center;gap:4px;font-weight:600;white-space:nowrap}
+  .step i{width:7px;height:7px;border-radius:50%;background:var(--slate-300);display:inline-block}
+  .step.on{color:var(--green-700)}
+  .step.on i{background:var(--green-500)}
+  .step-sep{color:var(--slate-300)}
+
+  @media (max-width:900px){
+    .hero .container{grid-template-columns:1fr;gap:36px;padding-top:44px;padding-bottom:52px}
+    .hero h1{font-size:clamp(28px,7vw,42px)}
+    .hero h1 .hl{white-space:nowrap}
+    .app-overview{grid-template-columns:112px 1fr;gap:14px}
+    .ring{width:112px;height:112px}
+    .ring-inner b{font-size:25px}
+  }
+  @media (max-width:480px){
+    .app-body{padding:16px}
+    .app-overview{grid-template-columns:1fr}
+    .ring{width:104px;height:104px;margin:0 auto}
+    .hero-actions .btn{flex:1 1 100%}
+  }
+
+  /* ── 문제 카드 ────────────────────────────────── */
+  .problems{background:var(--slate-50);border-bottom:1px solid var(--slate-200)}
+  .card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .pcard{background:#fff;border:1px solid var(--slate-200);border-radius:var(--radius);padding:28px 26px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:14px}
+  .pcard-top{display:flex;align-items:center;justify-content:space-between}
+  .pcard-icon{width:42px;height:42px;border-radius:12px;background:var(--blue-50);border:1px solid var(--blue-100);display:flex;align-items:center;justify-content:center;color:var(--blue-600)}
+  .pcard-icon svg{width:22px;height:22px}
+  .pcard-idx{font-size:12px;font-weight:800;color:var(--slate-400);letter-spacing:.08em}
+  .pcard h3{font-size:18px;font-weight:800;color:var(--slate-900);letter-spacing:-.025em;line-height:1.4}
+  .pcard p{font-size:14.5px;color:var(--slate-600);line-height:1.72}
+  @media (max-width:860px){.card-grid{grid-template-columns:1fr}.section{padding:64px 0}}
+
+  /* ── 핵심 기능 ────────────────────────────────── */
+  .features{background:#fff}
+  .fcard{display:grid;grid-template-columns:.92fr 1.08fr;gap:44px;align-items:center;border:1px solid var(--slate-200);border-radius:22px;padding:40px;background:#fff;box-shadow:var(--shadow-sm)}
+  .fcard + .fcard{margin-top:24px}
+  .fcard.rev{grid-template-columns:1.08fr .92fr}
+  .fcard.rev .ftext{order:2}
+  .fcard.rev .fvisual{order:1}
+  .fchip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--blue-700);background:var(--blue-50);border:1px solid var(--blue-100);border-radius:8px;padding:4px 10px;letter-spacing:-.01em}
+  .ftext h3{margin-top:14px;font-size:clamp(21px,2.2vw,26px);font-weight:800;color:var(--slate-900);letter-spacing:-.035em;line-height:1.36}
+  .ftext p{margin-top:12px;font-size:15.5px;color:var(--slate-600);line-height:1.75}
+  .ftext ul{margin-top:18px;display:flex;flex-direction:column;gap:9px}
+  .ftext li{display:flex;align-items:flex-start;gap:9px;font-size:14.5px;font-weight:600;color:var(--slate-700)}
+  .ftext li svg{width:19px;height:19px;flex:none;margin-top:1px;color:var(--blue-600)}
+  .fwip{margin-top:16px;font-size:12px;font-weight:700;color:var(--slate-500);background:var(--slate-100);border-radius:6px;padding:5px 9px;display:inline-block}
+
+  /* 목업 공통 */
+  .fvisual{background:linear-gradient(180deg,#f5f8ff,#eef3fb);border:1px solid var(--slate-200);border-radius:16px;padding:18px;min-width:0}
+  .mock{background:#fff;border:1px solid var(--slate-200);border-radius:12px;box-shadow:0 10px 24px -16px rgba(15,23,42,.28);overflow:hidden;font-size:13px}
+  .mock-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--slate-100)}
+  .mock-head b{font-size:13.5px;font-weight:800;color:var(--slate-900);letter-spacing:-.02em}
+  .mock-head .mock-month{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--slate-600)}
+  .mock-chev{width:20px;height:20px;border:1px solid var(--slate-200);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;color:var(--slate-400);font-size:10px}
+  .cal{padding:12px 14px 4px}
+  .cal-week{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:10.5px;font-weight:700;color:var(--slate-400);margin-bottom:4px}
+  .cal-week span:nth-child(6){color:var(--blue-400,#60a5fa)}
+  .cal-week span:nth-child(7){color:#f87171}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+  .cal-day{position:relative;height:34px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--slate-700);border-radius:8px}
+  .cal-day.muted{color:var(--slate-300)}
+  .cal-day.sun{color:#ef4444}
+  .cal-day.sat{color:var(--blue-500)}
+  .cal-day.ev-ship{background:var(--blue-600);color:#fff;font-weight:800;box-shadow:0 4px 10px -4px rgba(37,99,235,.6)}
+  .cal-day.ev-audit{background:var(--amber-50);color:var(--amber-700);font-weight:800;box-shadow:inset 0 0 0 1.5px #f59e0b}
+  .cal-day .ev-dot{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.8}
+  .cal-legend{display:flex;flex-wrap:wrap;gap:10px 14px;padding:4px 14px 10px;font-size:11px;color:var(--slate-500);font-weight:600}
+  .cal-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  .cal-legend .l-blue{background:var(--blue-600)}
+  .cal-legend .l-amber{background:#f59e0b}
+  .alert-list{border-top:1px solid var(--slate-100);padding:10px 14px 12px;display:flex;flex-direction:column;gap:6px}
+  .alert-row{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--slate-600);min-width:0}
+  .alert-row .ar-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--slate-700)}
+  .alert-row .ar-date{color:var(--slate-400);font-weight:600;white-space:nowrap}
+  .alert-row .ar-state{flex:none;font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:5px;background:var(--green-50);color:var(--green-700)}
+  .alert-row .ar-state.wait{background:var(--slate-100);color:var(--slate-500)}
+
+  /* 체크리스트 목업 */
+  .chk{padding:14px 14px 12px}
+  .chk-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .chk-top .chk-title{font-size:13.5px;font-weight:800;color:var(--slate-900);letter-spacing:-.02em}
+  .chk-top .chk-date{font-size:11px;font-weight:700;color:var(--blue-700);background:var(--blue-50);border:1px solid var(--blue-100);border-radius:6px;padding:2px 7px}
+  .chk-progress{margin-top:10px}
+  .chk-bar{height:8px;border-radius:99px;background:var(--slate-100);overflow:hidden}
+  .chk-bar i{display:block;height:100%;width:67%;border-radius:99px;background:linear-gradient(90deg,var(--blue-500),var(--blue-600))}
+  .chk-meta{display:flex;justify-content:space-between;margin-top:5px;font-size:11px;font-weight:600;color:var(--slate-500)}
+  .chk-meta b{color:var(--slate-800)}
+  .chk-list{margin-top:8px;display:flex;flex-direction:column}
+  .chk-item{display:flex;align-items:center;gap:9px;padding:8px 2px;border-top:1px solid var(--slate-100);min-width:0}
+  .chk-item:first-child{border-top:0}
+  .chk-box{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--slate-300);flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800}
+  .chk-item.done .chk-box{background:var(--blue-600);border-color:var(--blue-600)}
+  .chk-item.doing .chk-box{border-color:var(--blue-500);background:var(--blue-50)}
+  .chk-item.doing .chk-box::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--blue-500)}
+  .chk-name{flex:1;min-width:0;font-size:12.5px;font-weight:600;color:var(--slate-800);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chk-item.todo .chk-name{color:var(--slate-500)}
+  .chk-file{flex:none;font-size:10.5px;font-weight:700;color:var(--slate-500);background:var(--slate-100);border-radius:5px;padding:2px 6px}
+  .chk-state{flex:none;font-size:10.5px;font-weight:700;color:var(--slate-500)}
+  .chk-item.doing .chk-state{color:var(--blue-700)}
+  .chk-item.done .chk-state{color:var(--green-700)}
+  .chk-foot{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--slate-50);border:1px solid var(--slate-100);border-radius:8px;padding:8px 10px;font-size:11px;font-weight:600;color:var(--slate-600)}
+  .chk-foot b{color:var(--slate-800)}
+
+  .roadmap{margin-top:24px;display:flex;align-items:flex-start;gap:10px;padding:16px 20px;border:1px dashed var(--slate-300);border-radius:12px;background:var(--slate-50);font-size:14px;color:var(--slate-600);line-height:1.65}
+  .roadmap b{color:var(--slate-800);font-weight:700}
+  .roadmap svg{width:18px;height:18px;flex:none;margin-top:2px;color:var(--slate-400)}
+
+  @media (max-width:900px){
+    .fcard,.fcard.rev{grid-template-columns:1fr;gap:26px;padding:24px 20px}
+    .fcard.rev .ftext{order:1}
+    .fcard.rev .fvisual{order:2}
+    .fvisual{padding:12px}
+  }
+  @media (max-width:400px){
+    .cal-day{height:30px;font-size:11px}
+    .chk-name{font-size:12px}
+  }
+
+  /* ── 가격 ─────────────────────────────────────── */
+  .pricing{background:var(--slate-50);border-top:1px solid var(--slate-200);border-bottom:1px solid var(--slate-200)}
+  .price-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;max-width:860px;margin:0 auto;align-items:stretch}
+  .plan{background:#fff;border:1px solid var(--slate-200);border-radius:20px;padding:30px 28px;display:flex;flex-direction:column;box-shadow:var(--shadow-sm);position:relative}
+  .plan.featured{border:2px solid var(--blue-600);box-shadow:0 24px 48px -24px rgba(37,99,235,.35)}
+  .plan-ribbon{position:absolute;top:-13px;left:28px;font-size:11.5px;font-weight:800;color:#fff;background:var(--blue-600);border-radius:999px;padding:4px 11px;letter-spacing:.01em}
+  .plan-name{display:flex;align-items:baseline;gap:8px;font-size:19px;font-weight:800;color:var(--slate-900);letter-spacing:-.02em}
+  .plan-name small{font-size:12px;font-weight:700;color:var(--slate-500)}
+  .plan-desc{margin-top:4px;font-size:14px;color:var(--slate-600)}
+  .plan-price{margin-top:20px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+  .plan-price b{font-size:clamp(30px,3.4vw,40px);font-weight:800;color:var(--slate-900);letter-spacing:-.04em;line-height:1.1}
+  .plan-price span{font-size:14px;font-weight:600;color:var(--slate-500)}
+  .plan-features{margin-top:22px;display:flex;flex-direction:column;gap:10px;padding-top:20px;border-top:1px solid var(--slate-100)}
+  .plan-features li{display:flex;align-items:flex-start;gap:9px;font-size:14.5px;font-weight:600;color:var(--slate-700)}
+  .plan-features svg{width:18px;height:18px;flex:none;margin-top:2px;color:var(--blue-600)}
+  .plan-features li.muted{color:var(--slate-400);font-weight:500}
+  .plan-features li.muted svg{color:var(--slate-300)}
+  .plan .btn{margin-top:24px;width:100%}
+  .price-foot{margin:26px auto 0;max-width:860px;text-align:center;font-size:13px;color:var(--slate-500);line-height:1.7}
+  @media (max-width:760px){.price-grid{grid-template-columns:1fr}.plan{padding:26px 22px}}
+
+  /* ── 사전신청 ─────────────────────────────────── */
+  .apply{background:
+      radial-gradient(700px 380px at 100% 0%,rgba(59,130,246,.25),transparent 60%),
+      linear-gradient(160deg,var(--navy-900) 0%,var(--navy-950) 100%);
+    color:#e2e8f0}
+  .apply .container{display:grid;grid-template-columns:.82fr 1.18fr;gap:48px;align-items:start}
+  .apply .eyebrow{color:#bfdbfe;background:rgba(59,130,246,.16);border-color:rgba(147,197,253,.28)}
+  .apply .eyebrow::before{background:#60a5fa}
+  .apply h2{margin-top:16px;font-size:clamp(26px,3.1vw,38px);line-height:1.28;letter-spacing:-.035em;font-weight:800;color:#fff}
+  .apply .sub{margin-top:14px;font-size:16px;line-height:1.75;color:#b6c4d8}
+  .apply-points{margin-top:28px;display:flex;flex-direction:column;gap:14px}
+  .apply-points li{display:flex;align-items:flex-start;gap:12px;font-size:14.5px;color:#dbe4f0;line-height:1.6}
+  .apply-points svg{width:20px;height:20px;flex:none;margin-top:1px;color:#60a5fa}
+  .apply-points b{display:block;color:#fff;font-weight:700}
+  .apply-points span{color:#9fb2cb;font-size:13px}
+  .apply-note{margin-top:26px;font-size:12.5px;line-height:1.7;color:#8fa6c3;border-top:1px solid rgba(148,163,184,.22);padding-top:16px}
+
+  .form-card{background:#fff;color:var(--slate-800);border-radius:20px;padding:32px 30px;box-shadow:0 30px 70px -30px rgba(0,0,0,.55);position:relative}
+  .form-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .form-card-head h3{font-size:20px;font-weight:800;color:var(--slate-900);letter-spacing:-.03em}
+  .form-card-head .time{font-size:12px;font-weight:700;color:var(--blue-700);background:var(--blue-50);border:1px solid var(--blue-100);border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .form-card .form-intro{font-size:13.5px;color:var(--slate-500);margin-bottom:18px}
+  .form-alert{margin:0 0 16px;padding:11px 13px;border-radius:10px;background:var(--red-50);border:1px solid #fecaca;color:var(--red-700);font-size:13.5px;font-weight:700;display:flex;gap:8px;align-items:flex-start}
+  .form-alert svg{width:17px;height:17px;flex:none;margin-top:1px}
+  .form-alert[hidden]{display:none}
+
+  .field{padding:16px 0;border-top:1px solid var(--slate-100)}
+  .field:first-of-type{border-top:0;padding-top:4px}
+  .field-label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+  .field-label .fnum{font-size:11px;font-weight:800;color:var(--blue-600);background:var(--blue-50);border-radius:5px;padding:2px 6px;letter-spacing:.02em}
+  .field-label label,.field-label .flabel{font-size:14.5px;font-weight:700;color:var(--slate-900);letter-spacing:-.01em}
+  .field-label em{font-style:normal;color:var(--red-600);margin-left:2px}
+  .field-label .hint{font-size:12px;color:var(--slate-400);font-weight:500}
+  .text-input{width:100%;height:48px;border:1px solid var(--slate-300);border-radius:10px;padding:0 14px;font-size:15px;color:var(--slate-900);background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
+  .text-input::placeholder{color:var(--slate-400)}
+  .text-input:focus{border-color:var(--blue-600);box-shadow:0 0 0 3px rgba(37,99,235,.16)}
+  .field.invalid .text-input{border-color:var(--red-600);box-shadow:0 0 0 3px rgba(220,38,38,.12)}
+  .field-error{margin-top:7px;font-size:12.5px;font-weight:700;color:var(--red-600);display:flex;align-items:center;gap:5px}
+  .field-error::before{content:"!";display:inline-flex;width:15px;height:15px;border-radius:50%;background:var(--red-600);color:#fff;font-size:10px;align-items:center;justify-content:center;flex:none}
+  .field-error[hidden]{display:none}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{position:relative;display:inline-flex;cursor:pointer}
+  .chip input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+  .chip span{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid var(--slate-300);border-radius:999px;font-size:13.5px;font-weight:600;color:var(--slate-700);background:#fff;transition:all .12s;line-height:1.2}
+  .chip span::before{content:"";width:14px;height:14px;border-radius:4px;border:1.5px solid var(--slate-300);flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;line-height:1;color:transparent;background:#fff}
+  .chip.radio span::before{border-radius:50%}
+  .chip input:checked + span{border-color:var(--blue-600);background:var(--blue-50);color:var(--blue-800);box-shadow:inset 0 0 0 1px var(--blue-600)}
+  .chip input:checked + span::before{content:"✓";background:var(--blue-600);border-color:var(--blue-600);color:#fff}
+  .chip.radio input:checked + span::before{content:"";background:var(--blue-600);box-shadow:inset 0 0 0 3px #fff;border-color:var(--blue-600)}
+  .chip input:focus-visible + span{outline:2px solid var(--blue-500);outline-offset:2px}
+  .field.invalid .chip span{border-color:#fca5a5}
+
+  .opts{display:flex;flex-direction:column;gap:8px}
+  .opt{position:relative;display:flex;align-items:center;gap:11px;border:1px solid var(--slate-300);border-radius:12px;padding:12px 14px;cursor:pointer;background:#fff;transition:all .12s}
+  .opt input{width:18px;height:18px;accent-color:var(--blue-600);flex:none;margin:0}
+  .opt .opt-main{display:block;font-size:14px;font-weight:700;color:var(--slate-900);line-height:1.4}
+  .opt .opt-sub{display:block;font-size:12px;color:var(--slate-500);margin-top:1px}
+  .opt:has(input:checked){border-color:var(--blue-600);background:var(--blue-50);box-shadow:inset 0 0 0 1px var(--blue-600)}
+  .opt:has(input:focus-visible){outline:2px solid var(--blue-500);outline-offset:2px}
+  .field.invalid .opt{border-color:#fca5a5}
+
+  .consent-block{margin-top:8px;padding-top:18px;border-top:1px solid var(--slate-200)}
+  .consent-title{font-size:13px;font-weight:800;color:var(--slate-500);letter-spacing:.04em;margin-bottom:10px}
+  .consent{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+  .consent input{width:18px;height:18px;accent-color:var(--blue-600);flex:none;margin:2px 0 0}
+  .consent .c-main{display:block;font-size:14px;font-weight:700;color:var(--slate-900);line-height:1.5}
+  .consent .c-sub{display:block;font-size:12.5px;color:var(--slate-500);margin-top:2px;line-height:1.55}
+  .privacy-box{margin:10px 0 16px 28px;background:var(--slate-50);border:1px solid var(--slate-200);border-radius:10px;padding:12px 14px;font-size:12.5px;color:var(--slate-600);line-height:1.65}
+  .privacy-box dl{display:grid;grid-template-columns:92px 1fr;gap:4px 10px;margin:0}
+  .privacy-box dt{font-weight:700;color:var(--slate-700)}
+  .privacy-box dd{margin:0}
+  .field.invalid .consent input{outline:2px solid rgba(220,38,38,.45);outline-offset:2px}
+
+  .submit-btn{width:100%;margin-top:20px;padding:16px 20px;font-size:16px}
+  .submit-btn[disabled]{opacity:.65;cursor:wait}
+  .demo-note{margin-top:12px;display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.6;color:var(--amber-700);background:var(--amber-50);border:1px solid #fde68a;border-radius:9px;padding:9px 11px}
+  .demo-note svg{width:15px;height:15px;flex:none;margin-top:2px}
+  .demo-note[hidden]{display:none}
+
+  /* 완료 화면 */
+  .done-view{text-align:center;padding:14px 4px 6px}
+  .done-view[hidden]{display:none}
+  .done-icon{width:64px;height:64px;border-radius:50%;background:var(--green-50);border:1px solid #bbf7d0;color:var(--green-600);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+  .done-icon svg{width:32px;height:32px}
+  .done-view h3{font-size:23px;font-weight:800;color:var(--slate-900);letter-spacing:-.03em}
+  .done-view .done-sub{margin-top:8px;font-size:14.5px;color:var(--slate-600);line-height:1.7}
+  .done-summary{margin:20px 0 0;text-align:left;background:var(--slate-50);border:1px solid var(--slate-200);border-radius:12px;padding:14px 16px}
+  .done-summary dl{display:grid;grid-template-columns:96px 1fr;gap:7px 12px;font-size:13.5px}
+  .done-summary dt{font-weight:700;color:var(--slate-500)}
+  .done-summary dd{margin:0;font-weight:600;color:var(--slate-900);overflow-wrap:anywhere}
+  .done-demo{margin-top:14px;font-size:12.5px;line-height:1.65;color:var(--amber-700);background:var(--amber-50);border:1px solid #fde68a;border-radius:9px;padding:10px 12px;text-align:left}
+  .done-demo[hidden]{display:none}
+  .done-actions{margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+  @media (max-width:900px){
+    .apply .container{grid-template-columns:1fr;gap:28px}
+    .form-card{padding:24px 18px}
+    .privacy-box{margin-left:0}
+    .privacy-box dl{grid-template-columns:1fr;gap:2px}
+    .privacy-box dd{margin-bottom:6px}
+  }
+  @media (max-width:420px){
+    .chip span{font-size:12.5px;padding:8px 11px}
+    .opt{padding:11px 12px}
+  }
+
+  /* ── FAQ ──────────────────────────────────────── */
+  .faq{background:#fff}
+  .faq-list{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+  .faq details{border:1px solid var(--slate-200);border-radius:14px;background:#fff;overflow:hidden}
+  .faq details[open]{border-color:var(--blue-200);box-shadow:var(--shadow-sm)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:18px 20px;font-size:15.5px;font-weight:700;color:var(--slate-900);letter-spacing:-.015em}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary .q{flex:none;width:24px;height:24px;border-radius:7px;background:var(--blue-50);color:var(--blue-700);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .faq summary .plus{margin-left:auto;flex:none;width:22px;height:22px;position:relative}
+  .faq summary .plus::before,.faq summary .plus::after{content:"";position:absolute;top:50%;left:50%;background:var(--slate-400);border-radius:2px;transform:translate(-50%,-50%);transition:transform .15s}
+  .faq summary .plus::before{width:12px;height:2px}
+  .faq summary .plus::after{width:2px;height:12px}
+  .faq details[open] summary .plus::after{transform:translate(-50%,-50%) rotate(90deg);opacity:0}
+  .faq .a{padding:0 20px 20px 56px;font-size:14.5px;color:var(--slate-600);line-height:1.75}
+  .faq .a strong{color:var(--slate-900)}
+  @media (max-width:480px){.faq summary{padding:15px 14px;font-size:14.5px}.faq .a{padding:0 14px 16px 14px}}
+
+  /* ── 하단 고지 / 푸터 ─────────────────────────── */
+  .site-footer{background:var(--navy-950);color:#93a6bf;font-size:13px}
+  .footer-top{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;padding:52px 0 34px;border-bottom:1px solid rgba(148,163,184,.18)}
+  .footer-brand{display:flex;align-items:center;gap:10px}
+  .footer-brand .brand-name{color:#fff}
+  .footer-brand .brand-tag{color:#8fa6c3;border-color:rgba(148,163,184,.35)}
+  .footer-desc{margin-top:12px;line-height:1.75;max-width:460px;color:#9fb2cb}
+  .footer-notice h4{font-size:13px;font-weight:800;color:#e2e8f0;letter-spacing:.02em;margin-bottom:10px}
+  .footer-notice li{position:relative;padding-left:12px;line-height:1.7;color:#9fb2cb}
+  .footer-notice li::before{content:"";position:absolute;left:0;top:9px;width:4px;height:4px;border-radius:50%;background:#475569}
+  .footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:18px 0 26px;font-size:12px;color:#6f86a3}
+  @media (max-width:760px){.footer-top{grid-template-columns:1fr;gap:24px;padding-top:40px}}
+</style>
+</head>
+<body>
+
+<!-- 상단 공지 바 -->
+<div class="topbar" role="note" aria-label="서비스 상태 안내">
+  <div class="container">
+    <span><span class="dot-live" aria-hidden="true"></span><strong>출시 준비 중</strong> · 사전신청 접수 중 (결제 없음)</span>
+    <span class="tb-right">사전신청만으로 비용이 청구되지 않습니다</span>
+  </div>
+</div>
+
+<!-- 헤더 -->
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="#top" aria-label="인증유지 보드 홈으로">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>
+      </span>
+      <span class="brand-name">인증유지 보드</span>
+      <span class="brand-tag">출시 준비 중</span>
+    </a>
+    <nav class="site-nav" aria-label="주요 메뉴">
+      <a href="#problems">문제</a>
+      <a href="#features">기능</a>
+      <a href="#pricing">가격</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="header-cta" href="https://naver.me/Ge7uq5XM" target="_blank" rel="noopener noreferrer">사전신청 남기기
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- 히어로 -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container">
+      <div class="hero-copy">
+        <span class="hero-badge"><span class="pulse" aria-hidden="true"></span>출시 준비 중 · 사전신청 접수 중 (결제 없음)</span>
+        <h1 id="hero-title">ISO 사후심사·갱신 마감,<br>담당자가 바뀌어도 <span class="hl">놓치지 않게.</span></h1>
+        <p class="lead">ISO 9001·14001·45001·27001·22000 등 인증을 유지하는 기업을 위한 <strong>마감 알림·증빙 체크리스트</strong> 도구입니다. 매년 사후심사, 3년마다 갱신심사 — 준비물을 한 곳에서 관리합니다. 지금은 출시 전 사전신청만 받고 있습니다.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://naver.me/Ge7uq5XM" target="_blank" rel="noopener noreferrer">무료 베타 사전신청 (결제 없음)
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#pricing">가격 먼저 보기</a>
+        </div>
+        <p class="hero-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          사전신청은 서비스 출시 가능성을 확인하기 위한 것입니다. 신청만으로 결제되지 않습니다.
+        </p>
+        <div class="hero-disclaimer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+          <span>인증유지 보드는 <strong>문서·일정 관리 도구</strong>이며 인증 심사·컨설팅 대행이 아닙니다. 인증 유지·합격을 보장하지 않으며, 인증심사·인증결정은 인증기관의 별도 절차입니다.</span>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="app-window">
+          <div class="app-chrome">
+            <i></i><i></i><i></i>
+            <span class="app-title">인증유지 보드 · 대시보드</span>
+            <span class="app-pill">미리보기</span>
+          </div>
+          <div class="app-body">
+            <div class="app-hello">우리 회사 인증 현황</div>
+            <div class="app-headline">다음 사후심사까지 한눈에</div>
+            <div class="app-overview">
+              <div class="ring" style="--p:64%">
+                <div class="ring-inner"><b class="num">D-73</b><span>ISO 9001<br>사후심사</span></div>
+              </div>
+              <div class="deadline-list">
+                <div class="deadline">
+                  <div class="dl-main"><div class="dl-name">ISO 9001 사후심사</div><div class="dl-date num">2027-03-12</div></div>
+                  <span class="dchip blue num">D-73</span>
+                </div>
+                <div class="deadline">
+                  <div class="dl-main"><div class="dl-name">ISO 14001 정기심사</div><div class="dl-date num">2027-06-08</div></div>
+                  <span class="dchip slate num">D-161</span>
+                </div>
+                <div class="deadline">
+                  <div class="dl-main"><div class="dl-name">내부심사</div><div class="dl-date num">2027-01-20</div></div>
+                  <span class="dchip amber num">D-22</span>
+                </div>
+              </div>
+            </div>
+            <div class="app-steps">
+              <b>알림 단계</b>
+              <span class="step on"><i></i>D-90 발송</span><span class="step-sep">·</span>
+              <span class="step"><i></i>D-60 예정</span><span class="step-sep">·</span>
+              <span class="step"><i></i>D-30 예정</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 문제 공감 -->
+  <section class="section problems" id="problems" aria-labelledby="problems-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">이런 점, 겪고 계시지 않나요</span>
+        <h2 id="problems-title">사후심사 준비가 사람 기억에 묶여 있으면,<br>언젠가 한 번은 놓칩니다.</h2>
+        <p class="sub">인증은 3년 유효, 매년 사후심사·3년마다 갱신심사. 사후심사를 이행하지 못하면 인증이 정지·취소될 수 있습니다.</p>
+      </div>
+      <div class="card-grid">
+        <article class="pcard">
+          <div class="pcard-top">
+            <span class="pcard-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M10 14l4 4M14 14l-4 4"/></svg>
+            </span>
+            <span class="pcard-idx num">01</span>
+          </div>
+          <h3>마감이 흩어져 있습니다</h3>
+          <p>사후심사·내부심사·경영검토·시정조치 마감이 엑셀, 공유폴더, 메일함, 담당자 기억에 나뉘어 있습니다.</p>
+        </article>
+        <article class="pcard">
+          <div class="pcard-top">
+            <span class="pcard-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5 1.4 0 2.7.3 3.8.9"/><path d="M15 14l5 5M20 14l-5 5"/></svg>
+            </span>
+            <span class="pcard-idx num">02</span>
+          </div>
+          <h3>담당자가 바뀌면 끊깁니다</h3>
+          <p>담당자가 퇴사·이동하거나 바빠지면 준비가 밀립니다. 사후심사 미이행은 인증 정지·취소로 이어질 수 있습니다.</p>
+        </article>
+        <article class="pcard">
+          <div class="pcard-top">
+            <span class="pcard-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 6.5c0-2-2.2-2.8-4.5-2.8-2.6 0-4.8 1.3-4.8 3.6 0 2.5 2.1 3.3 4.8 4 2.9.7 5 1.5 5 4.1 0 2.4-2.3 3.8-5 3.8-2.7 0-5-1-5.2-3.1"/></svg>
+            </span>
+            <span class="pcard-idx num">03</span>
+          </div>
+          <h3>유지 비용에 비해 관리 도구가 없습니다</h3>
+          <p>인증 취득·유지에는 컨설팅·심사 비용이 드는데, 정작 일정과 증빙은 아직 수기로 챙기고 있습니다.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 핵심 기능 2카드 -->
+  <section class="section features" id="features" aria-labelledby="features-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">핵심 기능 · 출시 후 제공 예정</span>
+        <h2 id="features-title">첫 버전은 딱 두 가지에 집중했습니다.</h2>
+        <p class="sub">마감을 놓치지 않게 하는 것, 담당자가 바뀌어도 준비 상황이 이어지게 하는 것.</p>
+      </div>
+
+      <!-- 기능 1: 마감 캘린더 -->
+      <article class="fcard">
+        <div class="ftext">
+          <span class="fchip">01 · 마감 캘린더</span>
+          <h3>인증별 마감을 한 캘린더에,<br>D-90 / D-60 / D-30 알림</h3>
+          <p>인증마다 사후심사·갱신심사·내부심사·경영검토 일정을 등록해 두면, 마감 전 90일·60일·30일에 맞춰 알려 드립니다. 어떤 인증이 언제 심사인지 한 화면에서 확인합니다.</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>인증별 사후심사·갱신심사 일정 등록</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>D-90 · D-60 · D-30 단계별 알림</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>내부심사·경영검토 일정 함께 관리</li>
+          </ul>
+          <span class="fwip">출시 후 제공 예정 · 화면 미리보기</span>
+        </div>
+
+        <div class="fvisual" aria-hidden="true">
+          <div class="mock">
+            <div class="mock-head">
+              <b>마감 캘린더</b>
+              <span class="mock-month"><span class="mock-chev">‹</span><span class="num">2027년 3월</span><span class="mock-chev">›</span></span>
+            </div>
+            <div class="cal">
+              <div class="cal-week"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
+              <div class="cal-grid num">
+                <span class="cal-day">1</span><span class="cal-day">2</span><span class="cal-day">3</span><span class="cal-day">4</span><span class="cal-day">5</span><span class="cal-day sat">6</span><span class="cal-day sun">7</span>
+                <span class="cal-day">8</span><span class="cal-day">9</span><span class="cal-day">10</span><span class="cal-day">11</span><span class="cal-day ev-ship">12<span class="ev-dot"></span></span><span class="cal-day sat">13</span><span class="cal-day sun">14</span>
+                <span class="cal-day">15</span><span class="cal-day">16</span><span class="cal-day">17</span><span class="cal-day">18</span><span class="cal-day ev-audit">19<span class="ev-dot"></span></span><span class="cal-day sat">20</span><span class="cal-day sun">21</span>
+                <span class="cal-day">22</span><span class="cal-day">23</span><span class="cal-day">24</span><span class="cal-day">25</span><span class="cal-day">26</span><span class="cal-day sat">27</span><span class="cal-day sun">28</span>
+                <span class="cal-day">29</span><span class="cal-day">30</span><span class="cal-day">31</span><span class="cal-day muted">1</span><span class="cal-day muted">2</span><span class="cal-day muted">3</span><span class="cal-day muted">4</span>
+              </div>
+            </div>
+            <div class="cal-legend">
+              <span><i class="l-blue"></i>ISO 9001 사후심사</span>
+              <span><i class="l-amber"></i>내부심사</span>
+            </div>
+            <div class="alert-list">
+              <div class="alert-row"><span class="dchip blue num">D-90</span><span class="ar-name">ISO 9001 사후심사 알림</span><span class="ar-date num">2026-12-12</span><span class="ar-state">발송 완료</span></div>
+              <div class="alert-row"><span class="dchip amber num">D-60</span><span class="ar-name">ISO 9001 사후심사 알림</span><span class="ar-date num">2027-01-11</span><span class="ar-state wait">예정</span></div>
+              <div class="alert-row"><span class="dchip slate num">D-30</span><span class="ar-name">ISO 9001 사후심사 알림</span><span class="ar-date num">2027-02-10</span><span class="ar-state wait">예정</span></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 기능 2: 증빙 체크리스트 -->
+      <article class="fcard rev">
+        <div class="ftext">
+          <span class="fchip">02 · 증빙 체크리스트 · 인수인계</span>
+          <h3>준비물은 체크리스트로,<br>담당자가 바뀌어도 그대로 인수인계</h3>
+          <p>사후심사 준비물을 항목별로 체크하고 진행률을 확인합니다. 담당자가 바뀌어도 이 화면 하나만 넘기면 준비 상황이 그대로 이어집니다.</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>사후심사 준비물 체크리스트·진행률</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>증빙 파일 보관(용량 제한)</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>담당자 교체 시 인수인계 뷰</li>
+          </ul>
+          <span class="fwip">출시 후 제공 예정 · 화면 미리보기</span>
+        </div>
+
+        <div class="fvisual" aria-hidden="true">
+          <div class="mock">
+            <div class="chk">
+              <div class="chk-top">
+                <span class="chk-title">ISO 9001 · 사후심사 준비</span>
+                <span class="chk-date num">2027-03-12</span>
+              </div>
+              <div class="chk-progress">
+                <div class="chk-bar"><i></i></div>
+                <div class="chk-meta"><span><b class="num">8</b> / 12 항목 완료</span><span class="num">67%</span></div>
+              </div>
+              <div class="chk-list">
+                <div class="chk-item done"><span class="chk-box">✓</span><span class="chk-name">경영검토 회의록</span><span class="chk-state">완료</span></div>
+                <div class="chk-item done"><span class="chk-box">✓</span><span class="chk-name">내부심사 보고서</span><span class="chk-state">완료</span></div>
+                <div class="chk-item done"><span class="chk-box">✓</span><span class="chk-name">시정조치 완료 보고</span><span class="chk-state">완료</span></div>
+                <div class="chk-item doing"><span class="chk-box"></span><span class="chk-name">문서 개정 이력</span><span class="chk-file">파일 2개</span><span class="chk-state">진행 중</span></div>
+                <div class="chk-item todo"><span class="chk-box"></span><span class="chk-name">공급자 평가 기록</span><span class="chk-state">미착수</span></div>
+                <div class="chk-item done"><span class="chk-box">✓</span><span class="chk-name">교육·훈련 기록</span><span class="chk-state">완료</span></div>
+              </div>
+              <div class="chk-foot">
+                <span>담당자가 바뀌어도 이 화면을 그대로 인수인계</span>
+                <span><b>인수인계 메모 3건</b></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="roadmap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+        <span><b>출시 예정 로드맵</b> — 시정조치 기록 · 목표실적 관리 · 공급자 평가 · 교육 기록 등은 출시 후 순차적으로 추가할 예정입니다.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 가격 선공개 -->
+  <section class="section pricing" id="pricing" aria-labelledby="pricing-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">가격 선공개 · 출시 전 가안</span>
+        <h2 id="pricing-title">가격을 먼저 공개합니다.<br>결제는 출시 후에.</h2>
+        <p class="sub">아래 가격은 시장 검증을 위해 공개하는 가안이며 VAT 별도입니다. 사전신청만으로 비용이 청구되지 않습니다.</p>
+      </div>
+
+      <div class="price-grid">
+        <article class="plan" aria-labelledby="plan-free">
+          <div class="plan-name" id="plan-free">Free <small>출시 후 제공</small></div>
+          <p class="plan-desc">먼저 체험해 보고 싶은 기업</p>
+          <div class="plan-price"><b class="num">0원</b><span>/월</span></div>
+          <ul class="plan-features">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>인증 1개</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>마감 캘린더 보기</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>증빙 체크리스트 보기</li>
+            <li class="muted"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>마감 알림·증빙 보관은 Standard 포함</li>
+          </ul>
+          <a class="btn btn-ghost" href="https://naver.me/Ge7uq5XM" target="_blank" rel="noopener noreferrer">무료 기능부터 체험 희망으로 신청</a>
+        </article>
+
+        <article class="plan featured" aria-labelledby="plan-standard">
+          <span class="plan-ribbon">가설 가격 · 도입 의향 확인용</span>
+          <div class="plan-name" id="plan-standard">Standard <small>출시 후 제공 예정</small></div>
+          <p class="plan-desc">인증 1~2개를 보유한 중소기업</p>
+          <div class="plan-price"><b class="num">99,000원</b><span>/월 · VAT 별도</span></div>
+          <ul class="plan-features">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>인증 2개 · 좌석 3명</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>마감 알림 (D-90 / D-60 / D-30)</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>증빙 체크리스트 · 증빙 보관</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>내부심사·경영검토 기록</li>
+          </ul>
+          <a class="btn btn-primary" href="https://naver.me/Ge7uq5XM" target="_blank" rel="noopener noreferrer">이 가격대로 검토 의향 남기기</a>
+        </article>
+      </div>
+
+      <p class="price-foot">가격과 포함 기능은 출시 전 가안이며 변경될 수 있습니다.<br>사전신청을 남긴 분께 출시 시 확정 가격을 먼저 안내드립니다.</p>
+    </div>
+  </section>
+
+  <!-- 사전신청 (네이버 폼 연결) -->
+  <section class="section apply" id="apply" aria-labelledby="apply-title">
+    <div class="container">
+      <div class="apply-copy">
+        <span class="eyebrow">무료 베타 사전신청</span>
+        <h2 id="apply-title">네이버 폼에서 1분이면<br>신청 끝납니다.</h2>
+        <p class="sub">모집 마감은 <strong>2027년 1월 30일 23:30</strong>, 베타 운영은 <strong>2월 말 예정</strong>입니다. 로그인 없이 바로 응답할 수 있으며 결제는 없습니다.</p>
+        <ul class="apply-points">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>
+            <span><b>결제 없음 · 로그인 불필요</b><span>사전신청만으로 비용이 청구되지 않고 네이버 로그인 없이 작성합니다.</span></span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+            <span><b>총 6문항 · 약 1분</b><span>개인정보 동의, 회사명, 업무 이메일, ISO 인증 종류, (선택) 심사 시기·월 99,000원 이용 의향.</span></span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span><b>동의 거부 시 연락처 수집 건너뜀</b><span>결과 비공개로 운영되며 제3자 제공은 없습니다.</span></span>
+          </li>
+        </ul>
+        <p class="apply-note">※ 인증유지 보드는 문서·일정 관리 도구이며 인증 심사·컨설팅 대행이 아닙니다. 인증 유지·합격을 보장하지 않으며, 인증심사·인증결정은 인증기관의 별도 절차입니다.</p>
+      </div>
+
+      <div class="form-card">
+        <div class="form-view" id="form-view">
+          <div class="form-card-head">
+            <h3>무료 베타 사전신청</h3>
+            <span class="time">약 1분 · 결제 없음</span>
+          </div>
+          <p class="form-intro">아래 버튼을 누르면 공식 네이버 폼(새 창)이 열립니다.</p>
+
+          <div class="done-summary" style="margin:18px 0 22px">
+            <dl>
+              <dt>접수 채널</dt><dd>네이버 폼 (결과 비공개 · 로그인 불필요)</dd>
+              <dt>모집 마감</dt><dd>2027년 1월 30일 23:30</dd>
+              <dt>베타 운영</dt><dd>2027년 2월 말 예정</dd>
+              <dt>문항 수</dt><dd>총 6문항 (선택 항목 포함)</dd>
+              <dt>수집 보호</dt><dd>동의 거부 시 연락처 수집 건너뜀</dd>
+            </dl>
+          </div>
+
+          <a href="https://naver.me/Ge7uq5XM" target="_blank" rel="noopener noreferrer" class="btn btn-primary submit-btn" id="submit-btn" style="text-align:center">네이버 폼으로 사전신청하기 (무료)
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <p class="form-intro" style="margin:12px 0 0;text-align:center;font-size:12.5px">신청 링크: <a href="https://naver.me/Ge7uq5XM" target="_blank" rel="noopener noreferrer" style="color:var(--blue-700);text-decoration:underline">https://naver.me/Ge7uq5XM</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section faq" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">자주 묻는 질문</span>
+        <h2 id="faq-title">궁금한 점을 먼저 확인하세요.</h2>
+      </div>
+      <div class="faq-list">
+        <details open>
+          <summary><span class="q">Q</span>지금 결제하나요?<span class="plus" aria-hidden="true"></span></summary>
+          <div class="a">아니요. 지금은 <strong>사전신청만 받고 있으며, 출시 전까지 비용이 청구되지 않습니다.</strong> 사전신청을 남겨도 결제 정보를 요구하지 않습니다.</div>
+        </details>
+        <details>
+          <summary><span class="q">Q</span>인증 통과를 보장하나요?<span class="plus" aria-hidden="true"></span></summary>
+          <div class="a">아니요. 인증유지 보드는 <strong>문서·일정 관리 도구</strong>이며 인증 심사·컨설팅 대행이 아닙니다. 인증 심사와 인증 결정은 인증기관의 별도 절차이며, 합격을 보장하지 않습니다.</div>
+        </details>
+        <details>
+          <summary><span class="q">Q</span>어떤 인증을 지원하나요?<span class="plus" aria-hidden="true"></span></summary>
+          <div class="a">출시 시 ISO 9001·14001·45001·27001·22000과 벤처기업·이노비즈·기업부설연구소 등 국내 기업인증 일정 관리를 목표로 합니다(출시 전 가안).</div>
+        </details>
+        <details>
+          <summary><span class="q">Q</span>지금 쓰는 엑셀과 무엇이 다른가요?<span class="plus" aria-hidden="true"></span></summary>
+          <div class="a">엑셀은 담당자가 열어 봐야 마감을 알 수 있지만, 인증유지 보드는 <strong>D-90·D-60·D-30에 맞춰 알려 주고</strong> 체크리스트와 인수인계 화면에 준비 상황이 그대로 남습니다.</div>
+        </details>
+        <details>
+          <summary><span class="q">Q</span>사전신청 정보는 어떻게 쓰이나요?<span class="plus" aria-hidden="true"></span></summary>
+          <div class="a">사전신청 접수와 출시 안내, 신청 내용에 대한 상담 연락에만 사용합니다. <strong>제3자에게 제공하지 않으며</strong> 보유 기간은 수집일로부터 6개월입니다. 상담 연락 동의는 선택이며, 동의하지 않아도 사전신청은 접수됩니다.</div>
+        </details>
+        <details>
+          <summary><span class="q">Q</span>출시는 언제인가요?<span class="plus" aria-hidden="true"></span></summary>
+          <div class="a">지금은 출시 준비 중이며 시점은 확정되지 않았습니다. 사전신청을 남긴 분께 확정 가격과 출시 소식을 이메일로 먼저 안내드립니다.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- 푸터 -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div>
+        <div class="footer-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>
+          </span>
+          <span class="brand-name">인증유지 보드</span>
+          <span class="brand-tag">가칭 · 출시 준비 중</span>
+        </div>
+        <p class="footer-desc">ISO·기업인증을 유지하는 기업을 위한 사후심사·갱신 마감 캘린더와 증빙 체크리스트 도구입니다. 지금은 사전신청만 접수하고 있으며 결제는 없습니다.</p>
+      </div>
+      <div class="footer-notice">
+        <h4>꼭 확인해 주세요</h4>
+        <ul>
+          <li>문서·일정 관리 도구이며 인증 심사·컨설팅 대행이 아닙니다. 인증 유지·합격을 보장하지 않습니다.</li>
+          <li>가격과 포함 기능은 출시 전 가안이며 변경될 수 있습니다.</li>
+          <li>수집한 사전신청 정보는 제3자에게 제공하지 않으며, 보유 기간은 수집일로부터 6개월입니다.</li>
+          <li>사전신청은 공식 네이버 폼으로 접수되며 결과 비공개·로그인 불필요·결제 없음으로 운영됩니다.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 (주)기운 · 인증유지 보드 (가칭) · 무료 베타 사전신청</span>
+      <span>출시 준비 중 · 사전신청 접수 중 (결제 없음)</span>
+    </div>
+  </div>
+</footer>
+
+<!-- 사전신청은 공식 네이버 폼(https://naver.me/Ge7uq5XM)으로 직접 연결됩니다. -->
+</body>
+</html>
